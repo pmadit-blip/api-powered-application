@@ -2,7 +2,7 @@
 
 A real-time weather dashboard powered by the [OpenWeatherMap API](https://openweathermap.org/api). Search any city to get current conditions and a 5-day forecast with filtering and sorting.
 
-**Live Demo:** http://[LB01_IP]  
+**Live Demo:** http://35.177.104.53  
 **Demo Video:** [Watch on YouTube](#)
 
 ---
