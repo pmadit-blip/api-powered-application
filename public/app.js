@@ -106,10 +106,11 @@ async function fetchWeather(city) {
     if (!res.ok) { showError(data.error || 'Something went wrong.'); return; }
 
     tzOffset = data.current.timezone;
-    const todayLabel = getDateLabel(data.current.dt);
-    const todayItems = data.forecast.list.filter(i => getDateLabel(i.dt) === todayLabel);
-    const high = todayItems.length ? Math.max(...todayItems.map(i => i.main.temp_max)) : data.current.main.temp_max;
-    const low = todayItems.length ? Math.min(...todayItems.map(i => i.main.temp_min)) : data.current.main.temp_min;
+    allForecastItems = data.forecast.list;
+    const temps = allForecastItems.slice(0, 8).map(i => i.main.temp);
+    temps.push(data.current.main.temp);
+    const high = Math.max(...temps);
+    const low = Math.min(...temps);
     renderCurrent(data.current, high, low);
     if (data.server) {
       document.getElementById('server-info').textContent = `Served by: ${data.server}`;

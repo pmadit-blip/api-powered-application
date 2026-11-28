@@ -100,7 +100,7 @@ header h1 i { color: #f9ca24; }
 .current-right { flex: 1; min-width: 220px; }
 .temp-main { font-size: 4rem; font-weight: bold; color: #f9ca24; margin-bottom: 16px; }
 
-.details { display: flex; flex-direction: column; gap: 8px; }
+.details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .details div { font-size: 0.95rem; color: #ccc; }
 .details i { width: 20px; color: #f9ca24; }
 .details span { color: #fff; font-weight: 500; }
