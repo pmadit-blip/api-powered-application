@@ -210,6 +210,7 @@ docker run -d -p 3000:3000 --env-file .env weather-dashboard
 - [Express.js](https://expressjs.com) — web server framework
 - [node-fetch](https://github.com/node-fetch/node-fetch) — HTTP requests
 - [node-cache](https://github.com/node-cache/node-cache) — in-memory caching
+- [dotenv](https://github.com/motdotla/dotenv) — loads environment variables from .env
 - [helmet](https://helmetjs.github.io) — HTTP security headers
 - [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit) — rate limiting
 - [Font Awesome](https://fontawesome.com) — icons
