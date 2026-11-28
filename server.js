@@ -54,4 +54,4 @@ app.get('/api/weather', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`Weather Dashboard running on http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`Weather Dashboard running on the http://localhost:${PORT}`));
