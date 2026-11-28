@@ -1,7 +1,7 @@
 {
   "name": "weather-dashboard",
   "version": "1.0.0",
-  "description": "A weather dashboard powered by OpenWeatherMap API",
+  "description": "This is a weather dashboard powered by an OpenWeatherMap API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
