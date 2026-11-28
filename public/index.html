@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1><i class="fas fa-cloud-sun"></i> Weather Dashboard</h1>
+      <div class="unit-toggle">
+        <button id="btnCelsius" class="active">°C</button>
+        <button id="btnFahrenheit">°F</button>
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <input type="text" id="cityInput" placeholder="Search city..." autocomplete="off" />
+      <button id="searchBtn"><i class="fas fa-search"></i> Search</button>
+    </div>
+
+    <div id="error-msg" class="error hidden"></div>
+    <div id="loading" class="loading hidden"><i class="fas fa-spinner fa-spin"></i> Fetching weather...</div>
+
+    <div id="weather-container" class="hidden">
+      <div class="current-weather card">
+        <div class="current-left">
+          <h2 id="cityName"></h2>
+          <p id="currentDate" class="date"></p>
+          <img id="weatherIcon" src="" alt="weather icon" />
+          <p id="description"></p>
+        </div>
+        <div class="current-right">
+          <div class="temp-main" id="currentTemp"></div>
+          <div class="details">
+            <div><i class="fas fa-thermometer-half"></i> Feels like <span id="feelsLike"></span></div>
+            <div><i class="fas fa-tint"></i> Humidity <span id="humidity"></span>%</div>
+            <div><i class="fas fa-wind"></i> Wind <span id="wind"></span></div>
+            <div><i class="fas fa-eye"></i> Visibility <span id="visibility"></span> km</div>
+            <div><i class="fas fa-compress-arrows-alt"></i> Pressure <span id="pressure"></span> hPa</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="forecast-section">
+        <div class="forecast-header">
+          <h3>5-Day Forecast</h3>
+          <div class="filter-bar">
+            <label for="filterDate">Filter by date:</label>
+            <select id="filterDate">
+              <option value="all">All days</option>
+            </select>
+            <label for="sortTemp">Sort by temp:</label>
+            <select id="sortTemp">
+              <option value="none">Default</option>
+              <option value="asc">Low → High</option>
+              <option value="desc">High → Low</option>
+            </select>
+          </div>
+        </div>
+        <div id="forecastCards" class="forecast-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
