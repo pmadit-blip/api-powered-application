@@ -150,6 +150,8 @@ header h1 i { color: #f9ca24; }
 .forecast-card .fc-temp { font-size: 1.3rem; font-weight: bold; color: #f9ca24; }
 .forecast-card .fc-desc { font-size: 0.75rem; color: #ccc; text-transform: capitalize; margin-top: 4px; }
 
+.server-info { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
 @media (max-width: 600px) {
   header { flex-direction: column; gap: 12px; text-align: center; }
   .current-weather { flex-direction: column; align-items: center; text-align: center; }

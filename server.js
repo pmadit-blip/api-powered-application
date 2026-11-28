@@ -1,9 +1,11 @@
+// Weather Dashboard Server - Express backend proxy for OpenWeatherMap API
 require('dotenv').config();
 const express = require('express');
 const fetch = require('node-fetch');
 const NodeCache = require('node-cache');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const os = require('os');
 
 const app = express();
 const cache = new NodeCache({ stdTTL: 600 }); // 10-minute cache
@@ -14,14 +16,24 @@ const BASE_URL = 'https://api.openweathermap.org/data/2.5';
 // Security middleware
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.static('public'));
+app.set('trust proxy', 1);
+
+// Add X-Served-By header to verify load balancing
+app.use((req, res, next) => {
+  res.setHeader('X-Served-By', os.hostname());
+  next();
+});
 
 // Rate limiting: 100 requests per 15 minutes per IP
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
 app.use('/api/', limiter);
 
 function sanitizeCity(city) {
-  return city.replace(/[^a-zA-Z\s,\-]/g, '').trim().slice(0, 100);
+  return city.replace(/[^\p{L}\s,.''-]/gu, '').trim().slice(0, 100);
 }
+
+// Endpoint to identify which server handled the request
+app.get('/api/server', (req, res) => res.json({ server: os.hostname() }));
 
 app.get('/api/weather', async (req, res) => {
   const raw = req.query.city;
@@ -43,7 +55,9 @@ app.get('/api/weather', async (req, res) => {
 
     if (currentRes.status === 404) return res.status(404).json({ error: 'City not found. Please check the spelling and try again.' });
     if (currentRes.status === 401) return res.status(500).json({ error: 'API authentication failed.' });
+    if (currentRes.status === 429) return res.status(429).json({ error: 'Too many requests to the weather service. Please wait a minute.' });
     if (!currentRes.ok) return res.status(502).json({ error: 'Weather service unavailable. Please try again later.' });
+    if (!forecastRes.ok) return res.status(502).json({ error: 'Forecast unavailable. Please try again later.' });
 
     const [current, forecast] = await Promise.all([currentRes.json(), forecastRes.json()]);
     const data = { current, forecast };

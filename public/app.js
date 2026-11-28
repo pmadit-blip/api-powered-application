@@ -145,5 +145,10 @@ btnFahrenheit.addEventListener('click', () => {
   if (city) fetchWeather(city);
 });
 
+// Show which server handled the request (useful for verifying load balancing)
+fetch('/api/server').then(r => r.json()).then(d => {
+  document.getElementById('server-info').textContent = `Served by: ${d.server}`;
+}).catch(() => {});
+
 // Load a default city on startup
 fetchWeather('London');
