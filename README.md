@@ -3,20 +3,23 @@
 A real-time weather dashboard powered by the [OpenWeatherMap API](https://openweathermap.org/api). Search any city to get current conditions and a 5-day forecast with filtering and sorting.
 
 **Live Demo:** http://35.177.104.53  
-**Demo Video:** [Watch on YouTube](#)
+**Demo Video:** [Watch on YouTube](#)  
+**GitHub:** https://github.com/pmadit-blip/api-powered-application
 
 ---
 
 ## Features
 
-- Current weather: temperature, feels like, humidity, wind, visibility, pressure
+- Current weather: temperature, feels like, humidity, wind, visibility, pressure, sunrise/sunset, high/low (next 24h)
 - 5-day / 40-point forecast
 - Filter forecast by day, sort by temperature (low→high or high→low)
 - Toggle between °C and °F
+- Timezone-aware forecast times (shows city's local time, not your local time)
 - Server-side API proxy — API key never exposed to the browser
 - 10-minute response caching to reduce API calls
 - Rate limiting and input sanitization (XSS protection)
 - Graceful error handling for invalid cities, network failures, and API errors
+- X-Served-By header on every response for load balancer verification
 
 ---
 
@@ -39,7 +42,7 @@ A real-time weather dashboard powered by the [OpenWeatherMap API](https://openwe
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/api-powered-application.git
+git clone https://github.com/pmadit-blip/api-powered-application.git
 cd api-powered-application
 
 # 2. Install dependencies
@@ -71,8 +74,11 @@ sudo apt-get install -y nodejs
 # Install PM2 (process manager)
 sudo npm install -g pm2
 
+# Install git
+sudo apt-get install -y git
+
 # Clone the repo
-git clone https://github.com/YOUR_USERNAME/api-powered-application.git
+git clone https://github.com/pmadit-blip/api-powered-application.git
 cd api-powered-application
 
 # Install dependencies
@@ -88,13 +94,13 @@ pm2 save
 pm2 startup
 ```
 
-Repeat the exact same steps on both **Web01** and **Web02**.
+Repeat the exact same steps on both **Web01 (18.130.76.56)** and **Web02 (18.133.238.148)**.
 
 ---
 
 ## Load Balancer Configuration (Lb01)
 
-SSH into **Lb01** — **Ubuntu terminal**:
+SSH into **Lb01 (35.177.104.53)** — **Ubuntu terminal**:
 
 ```bash
 # Install Nginx
@@ -105,12 +111,12 @@ sudo apt-get install -y nginx
 sudo nano /etc/nginx/sites-available/weather-lb
 ```
 
-Paste the following (replace with your actual Web01 and Web02 IPs):
+Paste the following:
 
 ```nginx
 upstream weather_backend {
-    server WEB01_IP:3000;
-    server WEB02_IP:3000;
+    server 18.130.76.56:3000;
+    server 18.133.238.148:3000;
 }
 
 server {
@@ -134,14 +140,27 @@ sudo nginx -t
 sudo systemctl restart nginx
 ```
 
-### Verifying Load Balancing
+---
+
+## Testing Load Balancing
+
+Run this command multiple times to confirm traffic alternates between both servers:
 
 ```bash
-# Run this multiple times — you should see alternating server responses
-curl -I http://LB01_IP
+for i in {1..6}; do curl -sI http://35.177.104.53 | grep -i x-served-by; done
 ```
 
-You can also check PM2 logs on each server to confirm both are receiving traffic:
+Expected output (alternating between servers):
+```
+x-served-by: 7335-web-01
+x-served-by: 7335-web-02
+x-served-by: 7335-web-01
+x-served-by: 7335-web-02
+x-served-by: 7335-web-01
+x-served-by: 7335-web-02
+```
+
+You can also check PM2 logs on each server:
 ```bash
 pm2 logs weather-dashboard
 ```
@@ -162,9 +181,9 @@ docker run -d -p 3000:3000 --env-file .env weather-dashboard
 
 ## Security Measures
 
-- API key stored in `.env`, excluded from git via `.gitignore`
+- API key stored in `.env`, excluded from git via `.gitignore` and `.dockerignore`
 - Backend proxy pattern — key never sent to the browser
-- Input sanitization strips non-alphabetic characters from city names
+- Unicode-aware input sanitization for city names (supports São Paulo, etc.)
 - `helmet` sets secure HTTP headers
 - Rate limiting: 100 requests per 15 minutes per IP
 - 10-minute cache reduces exposure to API abuse
@@ -179,6 +198,8 @@ docker run -d -p 3000:3000 --env-file .env weather-dashboard
 | API rate limits during development | Implemented 10-minute in-memory caching with `node-cache` |
 | Forecast data returning 40 entries | Added date filter and sort controls for usability |
 | Ensuring both servers stay running | Used PM2 with `pm2 startup` for auto-restart on reboot |
+| Forecast times showing local time instead of city time | Used city's UTC timezone offset from API response |
+| Verifying load balancer traffic distribution | Added `X-Served-By` hostname header to every response |
 
 ---
 

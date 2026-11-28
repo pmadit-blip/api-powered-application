@@ -15,7 +15,6 @@ const BASE_URL = 'https://api.openweathermap.org/data/2.5';
 
 // Security middleware
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.static('public'));
 app.set('trust proxy', 1);
 
 // Add X-Served-By header to verify load balancing
@@ -23,6 +22,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Served-By', os.hostname());
   next();
 });
+
+app.use(express.static('public'));
 
 // Rate limiting: 100 requests per 15 minutes per IP
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
