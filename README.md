@@ -1,10 +1,11 @@
 # 🌤️ Weather Dashboard
 
-A real-time weather dashboard powered by the [OpenWeatherMap API](https://openweathermap.org/api). Search any city to get current conditions and a 5-day forecast with filtering and sorting.
+A real-time weather dashboard powered by the [OpenWeatherMap API](https://openweathermap.org/api). This app helps people plan their day, travel, or outdoor activities by showing current conditions and a 5-day forecast for any city worldwide.
 
 **Live Demo:** http://35.177.104.53  
 **Demo Video:** [Watch on YouTube](#)  
-**GitHub:** https://github.com/pmadit-blip/api-powered-application
+**GitHub:** https://github.com/pmadit-blip/api-powered-application  
+**No login required** — the app is fully public. API key is provided in the submission comment.
 
 ---
 
@@ -17,7 +18,7 @@ A real-time weather dashboard powered by the [OpenWeatherMap API](https://openwe
 - Timezone-aware forecast times (shows city's local time, not your local time)
 - Server-side API proxy — API key never exposed to the browser
 - 10-minute response caching to reduce API calls
-- Rate limiting and input sanitization (XSS protection)
+- Rate limiting and input sanitization
 - Graceful error handling for invalid cities, network failures, and API errors
 - X-Served-By header on every response for load balancer verification
 
@@ -181,7 +182,7 @@ docker run -d -p 3000:3000 --env-file .env weather-dashboard
 
 ## Security Measures
 
-- API key stored in `.env`, excluded from git via `.gitignore` and `.dockerignore`
+- API key stored in `.env`, excluded from git via `.gitignore` and `.dockerignore` (file exists in repo root)
 - Backend proxy pattern — key never sent to the browser
 - Unicode-aware input sanitization for city names (supports São Paulo, etc.)
 - `helmet` sets secure HTTP headers
