@@ -41,7 +41,7 @@ function getDateLabel(dt) {
 function unitSymbol() { return currentUnits === 'metric' ? '°C' : '°F'; }
 function windUnit() { return currentUnits === 'metric' ? 'm/s' : 'mph'; }
 
-function renderCurrent(data) {
+function renderCurrent(data, high, low) {
   document.getElementById('cityName').textContent = `${data.name}, ${data.sys.country}`;
   document.getElementById('currentDate').textContent = formatDate(data.dt);
   document.getElementById('weatherIcon').src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
@@ -54,8 +54,8 @@ function renderCurrent(data) {
   document.getElementById('pressure').textContent = data.main.pressure;
   document.getElementById('sunrise').textContent = formatTime(data.sys.sunrise);
   document.getElementById('sunset').textContent = formatTime(data.sys.sunset);
-  document.getElementById('tempHigh').textContent = `${Math.round(data.main.temp_max)}${unitSymbol()}`;
-  document.getElementById('tempLow').textContent = `${Math.round(data.main.temp_min)}${unitSymbol()}`;
+  document.getElementById('tempHigh').textContent = `${Math.round(high)}${unitSymbol()}`;
+  document.getElementById('tempLow').textContent = `${Math.round(low)}${unitSymbol()}`;
 }
 
 function populateDateFilter(items) {
@@ -106,7 +106,11 @@ async function fetchWeather(city) {
     if (!res.ok) { showError(data.error || 'Something went wrong.'); return; }
 
     tzOffset = data.current.timezone;
-    renderCurrent(data.current);
+    const todayLabel = getDateLabel(data.current.dt);
+    const todayItems = data.forecast.list.filter(i => getDateLabel(i.dt) === todayLabel);
+    const high = todayItems.length ? Math.max(...todayItems.map(i => i.main.temp_max)) : data.current.main.temp_max;
+    const low = todayItems.length ? Math.min(...todayItems.map(i => i.main.temp_min)) : data.current.main.temp_min;
+    renderCurrent(data.current, high, low);
     if (data.server) {
       document.getElementById('server-info').textContent = `Served by: ${data.server}`;
     }
