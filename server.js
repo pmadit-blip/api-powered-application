@@ -45,7 +45,7 @@ app.get('/api/weather', async (req, res) => {
   const units = req.query.units === 'imperial' ? 'imperial' : 'metric';
   const cacheKey = `weather_${city}_${units}`;
   const cached = cache.get(cacheKey);
-  if (cached) return res.json({ ...cached, fromCache: true });
+  if (cached) return res.json({ ...cached, fromCache: true, server: os.hostname() });
 
   try {
     const [currentRes, forecastRes] = await Promise.all([
@@ -62,7 +62,7 @@ app.get('/api/weather', async (req, res) => {
     const [current, forecast] = await Promise.all([currentRes.json(), forecastRes.json()]);
     const data = { current, forecast };
     cache.set(cacheKey, data);
-    res.json(data);
+    res.json({ ...data, server: os.hostname() });
   } catch (err) {
     res.status(503).json({ error: 'Unable to reach weather service. Check your connection.' });
   }

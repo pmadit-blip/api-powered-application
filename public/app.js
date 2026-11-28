@@ -10,6 +10,7 @@ const btnFahrenheit = document.getElementById('btnFahrenheit');
 
 let currentUnits = 'metric';
 let allForecastItems = [];
+let tzOffset = 0;
 
 function showError(msg) {
   errorMsg.textContent = msg;
@@ -26,15 +27,15 @@ function setLoading(state) {
 }
 
 function formatDate(dt) {
-  return new Date(dt * 1000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return new Date((dt + tzOffset) * 1000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
 function formatTime(dt) {
-  return new Date(dt * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return new Date((dt + tzOffset) * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 }
 
 function getDateLabel(dt) {
-  return new Date(dt * 1000).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  return new Date((dt + tzOffset) * 1000).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
 function unitSymbol() { return currentUnits === 'metric' ? '°C' : '°F'; }
@@ -51,6 +52,10 @@ function renderCurrent(data) {
   document.getElementById('wind').textContent = `${data.wind.speed} ${windUnit()}`;
   document.getElementById('visibility').textContent = (data.visibility / 1000).toFixed(1);
   document.getElementById('pressure').textContent = data.main.pressure;
+  document.getElementById('sunrise').textContent = formatTime(data.sys.sunrise);
+  document.getElementById('sunset').textContent = formatTime(data.sys.sunset);
+  document.getElementById('tempHigh').textContent = `${Math.round(data.main.temp_max)}${unitSymbol()}`;
+  document.getElementById('tempLow').textContent = `${Math.round(data.main.temp_min)}${unitSymbol()}`;
 }
 
 function populateDateFilter(items) {
@@ -100,7 +105,11 @@ async function fetchWeather(city) {
     const data = await res.json();
     if (!res.ok) { showError(data.error || 'Something went wrong.'); return; }
 
+    tzOffset = data.current.timezone;
     renderCurrent(data.current);
+    if (data.server) {
+      document.getElementById('server-info').textContent = `Served by: ${data.server}`;
+    }
     allForecastItems = data.forecast.list;
     populateDateFilter(allForecastItems);
     filterDate.value = 'all';
@@ -144,11 +153,6 @@ btnFahrenheit.addEventListener('click', () => {
   const city = document.getElementById('cityName').textContent.split(',')[0].trim();
   if (city) fetchWeather(city);
 });
-
-// Show which server handled the request (useful for verifying load balancing)
-fetch('/api/server').then(r => r.json()).then(d => {
-  document.getElementById('server-info').textContent = `Served by: ${d.server}`;
-}).catch(() => {});
 
 // Load a default city on startup
 fetchWeather('London');
