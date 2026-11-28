@@ -150,14 +150,14 @@ Run this command multiple times to confirm traffic alternates between both serve
 for i in {1..6}; do curl -sI http://35.177.104.53 | grep -i x-served-by; done
 ```
 
-Expected output (alternating between servers):
+Actual output (confirmed alternating between both servers):
 ```
-x-served-by: 7335-web-01
-x-served-by: 7335-web-02
-x-served-by: 7335-web-01
-x-served-by: 7335-web-02
-x-served-by: 7335-web-01
-x-served-by: 7335-web-02
+X-Served-By: 7335-web-02
+X-Served-By: 7335-web-01
+X-Served-By: 7335-web-02
+X-Served-By: 7335-web-01
+X-Served-By: 7335-web-02
+X-Served-By: 7335-web-01
 ```
 
 You can also check PM2 logs on each server:
