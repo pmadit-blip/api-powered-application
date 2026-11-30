@@ -2,17 +2,17 @@
 
 A real-time weather dashboard powered by the [OpenWeatherMap API](https://openweathermap.org/api). This app helps people plan their day, travel, or outdoor activities by showing current conditions and a 5-day forecast for any city worldwide.
 
-**Live Demo:** http://35.177.104.53  
-**Demo Video:** [Watch on YouTube](#)  
-**GitHub:** https://github.com/pmadit-blip/api-powered-application  
+**Live Demo:** http://pmadit.tech (also accessible at http://35.177.104.53) 
+**Demo Video:** [Watch on YouTube](#) 
+**GitHub:** https://github.com/pmadit-blip/api-powered-application
 **No login required** — the app is fully public. API key is provided in the submission comment.
 
 ---
 
-## Features
+## Features 
 
 - Current weather: temperature, feels like, humidity, wind, visibility, pressure, sunrise/sunset, high/low (next 24h)
-- 5-day / 40-point forecast
+- 5-day / 40-point forecast 
 - Filter forecast by day, sort by temperature (low→high or high→low)
 - Toggle between °C and °F
 - Timezone-aware forecast times (shows city's local time, not your local time)
@@ -53,7 +53,7 @@ npm install
 cp .env.example .env
 # Open .env and replace your_api_key_here with your actual OpenWeatherMap API key
 
-# 4. Start the server
+# 4. Start the server start 
 npm start
 
 # 5. Open your browser
@@ -68,13 +68,12 @@ npm start
 SSH into each server and run the following — **Ubuntu terminal**:
 
 ```bash
-# Install Node.js
+# Install Node.js 
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt-get install -y nodejs
 
 # Install PM2 (process manager)
 sudo npm install -g pm2
-
 # Install git
 sudo apt-get install -y git
 
@@ -82,7 +81,7 @@ sudo apt-get install -y git
 git clone https://github.com/pmadit-blip/api-powered-application.git
 cd api-powered-application
 
-# Install dependencies
+# Install dependencies 
 npm install --production
 
 # Create .env with your API key
@@ -93,11 +92,11 @@ echo "PORT=3000" >> .env
 pm2 start server.js --name weather-dashboard
 pm2 save
 pm2 startup
-```
+``` 
 
 Repeat the exact same steps on both **Web01 (18.130.76.56)** and **Web02 (18.133.238.148)**.
 
----
+--- 
 
 ## Load Balancer Configuration (Lb01)
 
@@ -124,7 +123,7 @@ server {
     listen 80;
 
     location / {
-        proxy_pass http://weather_backend;
+        proxy_pass http://weather_backend; 
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -153,8 +152,8 @@ for i in {1..6}; do curl -sI http://35.177.104.53 | grep -i x-served-by; done
 
 Actual output (confirmed alternating between both servers):
 ```
-X-Served-By: 7335-web-02
-X-Served-By: 7335-web-01
+X-Served-By: 7335-web-02 
+X-Served-By: 7335-web-01 
 X-Served-By: 7335-web-02
 X-Served-By: 7335-web-01
 X-Served-By: 7335-web-02
@@ -180,18 +179,18 @@ docker run -d -p 3000:3000 --env-file .env weather-dashboard
 
 ---
 
-## Security Measures
+## Security Measures 
 
 - API key stored in `.env`, excluded from git via `.gitignore` and `.dockerignore` (file exists in repo root)
-- Backend proxy pattern — key never sent to the browser
+- Backend proxy pattern — key never sent to the browser 
 - Unicode-aware input sanitization for city names (supports São Paulo, etc.)
-- `helmet` sets secure HTTP headers
+- `helmet` sets secure HTTP headers 
 - Rate limiting: 100 requests per 15 minutes per IP
 - 10-minute cache reduces exposure to API abuse
 
 ---
 
-## Challenges & Solutions
+## Challenges & Solutions 
 
 | Challenge | Solution |
 |-----------|----------|
