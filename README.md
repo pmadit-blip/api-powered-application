@@ -2,8 +2,7 @@
 
 A real-time weather dashboard powered by the [OpenWeatherMap API](https://openweathermap.org/api). This app helps people plan their day, travel, or outdoor activities by showing current conditions and a 5-day forecast for any city worldwide.
 
-**Live Demo:** http://pmadit.tech (also accessible at http://35.177.104.53) 
-**Demo Video:** [Watch on YouTube](#) 
+**Live Demo:** http://pmadit.tech (also accessible at http://35.177.104.53)  
 **GitHub:** https://github.com/pmadit-blip/api-powered-application
 **No login required** — the app is fully public. API key is provided in the submission comment.
 
